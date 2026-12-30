@@ -31,4 +31,15 @@ export const PRIORITY_RANK = {
   [PRIORITIES.LOW]: 1,
 };
 
+export const CATEGORIES = [
+  "General",
+  "Work",
+  "Personal",
+  "Shopping",
+  "Health",
+  "Learning",
+];
+
+export const DEFAULT_CATEGORY = "General";
+
 export const MAX_TASK_LENGTH = 200;
