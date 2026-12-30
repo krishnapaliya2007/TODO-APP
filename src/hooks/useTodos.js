@@ -15,11 +15,12 @@ import {
 } from "../utils/validation";
 
 /**
- * Manages todo state, persistence, and task CRUD operations.
+ * Manages todo state, persistence, undo support, and CRUD operations.
  */
 export function useTodos() {
   const [todos, setTodos] = useLocalStorage(STORAGE_KEY, [], normalizeTodoList);
   const [error, setError] = useState("");
+  const [lastDeleted, setLastDeleted] = useState(null);
 
   const addTodo = useCallback(
     ({
@@ -116,10 +117,30 @@ export function useTodos() {
 
   const deleteTodo = useCallback(
     (id) => {
-      setTodos((prev) => prev.filter((todo) => todo.id !== id));
+      setTodos((prev) => {
+        const index = prev.findIndex((todo) => todo.id === id);
+        if (index === -1) return prev;
+        setLastDeleted({ todo: prev[index], index });
+        return prev.filter((todo) => todo.id !== id);
+      });
     },
     [setTodos]
   );
+
+  const undoDelete = useCallback(() => {
+    if (!lastDeleted) return false;
+    setTodos((prev) => {
+      if (prev.some((item) => item.id === lastDeleted.todo.id)) return prev;
+      const copy = [...prev];
+      const targetIndex = Math.min(lastDeleted.index, copy.length);
+      copy.splice(targetIndex, 0, lastDeleted.todo);
+      return copy;
+    });
+    setLastDeleted(null);
+    return true;
+  }, [lastDeleted, setTodos]);
+
+  const dismissUndo = useCallback(() => setLastDeleted(null), []);
 
   const importTodos = useCallback(
     (rawList) => {
@@ -128,13 +149,15 @@ export function useTodos() {
         setError("No valid tasks found in the imported file.");
         return 0;
       }
+      let addedCount = 0;
       setTodos((prev) => {
         const existingIds = new Set(prev.map((item) => item.id));
         const unique = normalized.filter((item) => !existingIds.has(item.id));
+        addedCount = unique.length;
         return [...unique, ...prev];
       });
       setError("");
-      return normalized.length;
+      return addedCount;
     },
     [setTodos]
   );
@@ -145,6 +168,7 @@ export function useTodos() {
 
   const clearAll = useCallback(() => {
     setTodos([]);
+    setLastDeleted(null);
   }, [setTodos]);
 
   const clearError = useCallback(() => setError(""), []);
@@ -152,12 +176,15 @@ export function useTodos() {
   return {
     todos,
     error,
+    lastDeleted,
     clearError,
     addTodo,
     toggleTodo,
     toggleAll,
     updateTodo,
     deleteTodo,
+    undoDelete,
+    dismissUndo,
     importTodos,
     clearCompleted,
     clearAll,
