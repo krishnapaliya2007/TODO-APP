@@ -1,9 +1,14 @@
 import React, { useState } from "react";
 import { MAX_TASK_LENGTH } from "../constants/todoConstants";
+import { formatDueDate, isDueToday, isOverdue } from "../utils/dateUtils";
 
 function TodoItem({ todo, onToggle, onUpdate, onDelete }) {
   const [isEditing, setIsEditing] = useState(false);
   const [draft, setDraft] = useState(todo.text);
+
+  const overdue = isOverdue(todo.dueDate, todo.completed);
+  const dueToday = !todo.completed && isDueToday(todo.dueDate);
+  const formattedDate = formatDueDate(todo.dueDate);
 
   const startEditing = () => {
     setDraft(todo.text);
@@ -32,7 +37,11 @@ function TodoItem({ todo, onToggle, onUpdate, onDelete }) {
   };
 
   return (
-    <li className={`todo-item ${todo.completed ? "is-completed" : ""}`}>
+    <li
+      className={`todo-item priority-border-${todo.priority} ${
+        todo.completed ? "is-completed" : ""
+      }`}
+    >
       {isEditing ? (
         <div className="todo-edit-row">
           <input
@@ -76,6 +85,24 @@ function TodoItem({ todo, onToggle, onUpdate, onDelete }) {
                 {todo.text}
               </span>
             </label>
+
+            <div className="todo-badges">
+              <span className={`badge badge-priority-${todo.priority}`}>
+                {todo.priority}
+              </span>
+              {todo.category && (
+                <span className="badge badge-category">{todo.category}</span>
+              )}
+              {formattedDate && (
+                <span
+                  className={`badge badge-date ${
+                    overdue ? "is-overdue" : dueToday ? "is-today" : ""
+                  }`}
+                >
+                  {overdue ? `Overdue (${formattedDate})` : formattedDate}
+                </span>
+              )}
+            </div>
           </div>
 
           <div className="todo-actions">
