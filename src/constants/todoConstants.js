@@ -43,3 +43,19 @@ export const CATEGORIES = [
 export const DEFAULT_CATEGORY = "General";
 
 export const MAX_TASK_LENGTH = 200;
+
+export const SORT_OPTIONS = {
+  CREATED_DESC: "created_desc",
+  CREATED_ASC: "created_asc",
+  PRIORITY_DESC: "priority_desc",
+  DUE_DATE_ASC: "due_date_asc",
+  ALPHA_ASC: "alpha_asc",
+};
+
+export const SORT_OPTION_LIST = [
+  { value: SORT_OPTIONS.CREATED_DESC, label: "Newest first" },
+  { value: SORT_OPTIONS.CREATED_ASC, label: "Oldest first" },
+  { value: SORT_OPTIONS.PRIORITY_DESC, label: "Highest priority" },
+  { value: SORT_OPTIONS.DUE_DATE_ASC, label: "Due date (soonest)" },
+  { value: SORT_OPTIONS.ALPHA_ASC, label: "Alphabetical (A-Z)" },
+];
