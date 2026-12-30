@@ -67,6 +67,14 @@ export function useTodos() {
     [setTodos]
   );
 
+  const toggleAll = useCallback(() => {
+    setTodos((prev) => {
+      if (prev.length === 0) return prev;
+      const shouldComplete = prev.some((todo) => !todo.completed);
+      return prev.map((todo) => ({ ...todo, completed: shouldComplete }));
+    });
+  }, [setTodos]);
+
   const updateTodo = useCallback(
     (id, updates) => {
       if (updates.text !== undefined) {
@@ -113,6 +121,24 @@ export function useTodos() {
     [setTodos]
   );
 
+  const importTodos = useCallback(
+    (rawList) => {
+      const normalized = normalizeTodoList(rawList);
+      if (normalized.length === 0) {
+        setError("No valid tasks found in the imported file.");
+        return 0;
+      }
+      setTodos((prev) => {
+        const existingIds = new Set(prev.map((item) => item.id));
+        const unique = normalized.filter((item) => !existingIds.has(item.id));
+        return [...unique, ...prev];
+      });
+      setError("");
+      return normalized.length;
+    },
+    [setTodos]
+  );
+
   const clearCompleted = useCallback(() => {
     setTodos((prev) => prev.filter((todo) => !todo.completed));
   }, [setTodos]);
@@ -129,8 +155,10 @@ export function useTodos() {
     clearError,
     addTodo,
     toggleTodo,
+    toggleAll,
     updateTodo,
     deleteTodo,
+    importTodos,
     clearCompleted,
     clearAll,
   };
