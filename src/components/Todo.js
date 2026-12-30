@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { FILTERS, SORT_OPTIONS } from "../constants/todoConstants";
 import { useTodos } from "../hooks/useTodos";
 import { getVisibleTodos } from "../utils/todoFilters";
@@ -12,6 +12,7 @@ import EmptyState from "./EmptyState";
 import Footer from "./Footer";
 import Toast from "./Toast";
 import ImportExportBar from "./ImportExportBar";
+import ConfirmDialog from "./ConfirmDialog";
 
 function Todo() {
   const {
@@ -36,6 +37,20 @@ function Todo() {
   const [searchQuery, setSearchQuery] = useState("");
   const [sortBy, setSortBy] = useState(SORT_OPTIONS.CREATED_DESC);
   const [notice, setNotice] = useState("");
+  const [confirmClearOpen, setConfirmClearOpen] = useState(false);
+
+  const taskInputRef = useRef(null);
+
+  useEffect(() => {
+    const handleShortcut = (event) => {
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") {
+        event.preventDefault();
+        taskInputRef.current?.focus();
+      }
+    };
+    window.addEventListener("keydown", handleShortcut);
+    return () => window.removeEventListener("keydown", handleShortcut);
+  }, []);
 
   const stats = useMemo(() => computeTodoStats(todos), [todos]);
   const visibleTodos = useMemo(
@@ -55,11 +70,17 @@ function Todo() {
     setSearchQuery("");
   };
 
+  const handleConfirmClearAll = () => {
+    clearAll();
+    setConfirmClearOpen(false);
+    setNotice("All tasks cleared.");
+  };
+
   return (
     <div className="todo-workspace">
       <TodoStats stats={stats} />
 
-      <TodoForm onAdd={addTodo} />
+      <TodoForm onAdd={addTodo} inputRef={taskInputRef} />
 
       {error && (
         <div className="error-banner" role="alert">
@@ -112,7 +133,7 @@ function Todo() {
         completedCount={stats.completed}
         onToggleAll={toggleAll}
         onClearCompleted={clearCompleted}
-        onRequestClearAll={clearAll}
+        onRequestClearAll={() => setConfirmClearOpen(true)}
       />
 
       <ImportExportBar
@@ -121,12 +142,22 @@ function Todo() {
         onNotify={setNotice}
       />
 
+      <p className="shortcuts-hint">
+        Tip: Press <kbd>Ctrl</kbd>+<kbd>K</kbd> to focus task input, or
+        double-click any task to edit.
+      </p>
+
+      <ConfirmDialog
+        open={confirmClearOpen}
+        title="Clear all tasks?"
+        message={`This will permanently remove all ${stats.total} task(s).`}
+        confirmLabel="Clear all"
+        onConfirm={handleConfirmClearAll}
+        onCancel={() => setConfirmClearOpen(false)}
+      />
+
       <Toast
-        message={
-          lastDeleted
-            ? `Deleted "${lastDeleted.todo.text}"`
-            : notice
-        }
+        message={lastDeleted ? `Deleted "${lastDeleted.todo.text}"` : notice}
         actionLabel={lastDeleted ? "Undo" : undefined}
         onAction={lastDeleted ? undoDelete : undefined}
         onDismiss={() => {
