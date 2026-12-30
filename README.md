@@ -1,70 +1,87 @@
-# Getting Started with Create React App
+# React Todo App
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+A modern, responsive task management application built with **React 19** and zero extra UI dependencies. Tasks are stored locally in the browser with full support for priorities, categories, due dates, search, filtering, sorting, dark mode, undo delete, and JSON backup/restore.
 
-## Available Scripts
+## Features
 
-In the project directory, you can run:
+- **Task CRUD & Inline Editing** — Add tasks with validation, double-click or click **Edit** to update inline, toggle completion, and delete with **Undo** toast support.
+- **Priorities, Categories & Due Dates** — Assign `Low`, `Medium`, or `High` priority, categorize tasks (`Work`, `Personal`, `Shopping`, `Health`, `Learning`, `General`), and track overdue or due-today indicators.
+- **Search, Filter & Sort** — Filter by status (`All`, `Active`, `Completed`), filter by category, search live by text or category, and sort by newest, oldest, priority, due date, or alphabetical order.
+- **Stats & Progress Bar** — Live counters for Total, Active, Done, and Overdue tasks with a completion progress bar.
+- **Bulk Actions & Safety** — Toggle all tasks, clear completed tasks, or clear all tasks with a confirmation dialog.
+- **Local Persistence & JSON Backup** — Automatically saves to `localStorage` (including migration from legacy string tasks) and supports JSON export/import.
+- **Light / Dark Theme** — Respects system preference on first visit and persists your toggle.
+- **Accessible & Responsive** — Semantic HTML, ARIA labels, `focus-visible` outlines, keyboard shortcut (`Ctrl+K` / `Cmd+K` to focus input), reduced-motion support, and mobile-friendly layout.
 
-### `npm start`
+## Project Structure
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in your browser.
+```text
+src/
+├── components/
+│   ├── ConfirmDialog.js
+│   ├── EmptyState.js
+│   ├── ErrorBoundary.js
+│   ├── FilterBar.js
+│   ├── Footer.js
+│   ├── Header.js
+│   ├── ImportExportBar.js
+│   ├── SearchBar.js
+│   ├── ThemeToggle.js
+│   ├── Toast.js
+│   ├── Todo.js
+│   ├── TodoForm.js
+│   ├── TodoItem.js
+│   └── TodoStats.js
+├── constants/
+│   └── todoConstants.js
+├── hooks/
+│   ├── useLocalStorage.js
+│   ├── useTheme.js
+│   └── useTodos.js
+├── utils/
+│   ├── __tests__/
+│   │   ├── dateUtils.test.js
+│   │   ├── storage.test.js
+│   │   ├── todoFilters.test.js
+│   │   ├── todoStats.test.js
+│   │   └── validation.test.js
+│   ├── dateUtils.js
+│   ├── idGenerator.js
+│   ├── storage.js
+│   ├── todoFilters.js
+│   ├── todoStats.js
+│   └── validation.js
+├── App.css
+├── App.js
+├── App.test.js
+├── index.css
+└── index.js
+```
 
-The page will reload when you make changes.\
-You may also see any lint errors in the console.
+## Getting Started
 
-### `npm test`
+```bash
+# Install dependencies
+npm install
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+# Start development server
+npm start
 
-### `npm run build`
+# Run test suite
+npm test
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
+# Create production build
+npm run build
+```
 
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
+## Keyboard Shortcuts
 
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
+| Shortcut | Action |
+| --- | --- |
+| `Ctrl+K` / `Cmd+K` | Focus the new task input |
+| `Enter` | Submit new task or save inline edit |
+| `Escape` | Cancel inline edit or close confirm dialog |
 
-### `npm run eject`
+## License
 
-**Note: this is a one-way operation. Once you `eject`, you can't go back!**
-
-If you aren't satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
-
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you're on your own.
-
-You don't have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn't feel obligated to use this feature. However we understand that this tool wouldn't be useful if you couldn't customize it when you are ready for it.
-
-## Learn More
-
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
-
-To learn React, check out the [React documentation](https://reactjs.org/).
-
-### Code Splitting
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/code-splitting](https://facebook.github.io/create-react-app/docs/code-splitting)
-
-### Analyzing the Bundle Size
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size](https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size)
-
-### Making a Progressive Web App
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app](https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app)
-
-### Advanced Configuration
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/advanced-configuration](https://facebook.github.io/create-react-app/docs/advanced-configuration)
-
-### Deployment
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/deployment](https://facebook.github.io/create-react-app/docs/deployment)
-
-### `npm run build` fails to minify
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify](https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify)
+MIT
